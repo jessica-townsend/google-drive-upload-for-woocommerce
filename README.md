@@ -1,1 +1,1 @@
-# woocommerce-google-drive-upload
+# Google Drive Upload for WooCommerce
