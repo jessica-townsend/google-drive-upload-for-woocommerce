@@ -38,3 +38,10 @@ if ( ! is_readable( __DIR__ . '/vendor/autoload.php' ) ) {
 }
 
 require_once __DIR__ . '/vendor/autoload.php';
+
+add_action(
+    'plugins_loaded',
+    static function (): void {
+        ( new Plugin( __FILE__ ) )->boot();
+    }
+);
