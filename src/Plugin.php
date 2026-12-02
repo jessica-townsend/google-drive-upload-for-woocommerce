@@ -10,20 +10,18 @@ defined( 'ABSPATH' ) || exit;
  * Starts the plugin
  */
 final class Plugin {
-	
-	public const VERSION = '0.1.0';
 
-	public const MIN_WC_VERSION = '11.0';
+	public const VERSION = '0.1.0';
 	
 	/**
 	 * Construct
 	 * 
-	 * @param string $file
+	 * @param string $file Full path to main plugin file
 	 */
 	public function __construct( private readonly string $file ) {}
 
 	/**
-	 * Boot
+	 * Registers the plugin's hooks
 	 */
 	public function boot(): void {
 		if ( ! class_exists( 'WooCommerce' ) ) {
@@ -34,7 +32,7 @@ final class Plugin {
 	}
 
 	/**
-	 * Declare Compatibility
+	 * Declares compatibility with optional WooCommerce features
 	 */
 	public function declare_compatibility(): void {
 		FeaturesUtil::declare_compatibility( 'custom_order_tables', $this->file );
