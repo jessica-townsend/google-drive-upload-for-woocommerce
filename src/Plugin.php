@@ -1,4 +1,7 @@
 <?php
+/**
+ * Plugin
+ */
 
 namespace GoogleDriveUploadForWooCommerce;
 
