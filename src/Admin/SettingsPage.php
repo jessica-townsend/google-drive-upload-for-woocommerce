@@ -24,10 +24,17 @@ final class SettingsPage extends WC_Settings_Page {
 		$this->label = __( 'File uploads', 'google-drive-upload-for-woocommerce' );
 
 		parent::__construct();
+
+		add_filter(
+			'woocommerce_admin_settings_sanitize_option_' . Settings::OPTION_NAME,
+			array( $this, 'sanitize_option' ),
+			10,
+			2
+		);
 	}
 
 	/**
-	 * Returns the fields shown on the tab.
+	 * Returns the fields shown on the tab
 	 *
 	 * @return array[]
 	 */
@@ -61,5 +68,53 @@ final class SettingsPage extends WC_Settings_Page {
 				'type' => 'sectionend',
 			),
 		);
+	}
+
+	/**
+	 * Checks submitted values before saving
+	 *
+	 * @param mixed $value  Submitted value
+	 * @param array $option Field definition from get_settings_for_default_section()
+	 * @return mixed
+	 */
+	public function sanitize_option( $value, array $option ) {
+		return match ( $option['id'] ) {
+			Settings::OPTION_NAME . '[allowed_types]' => $this->sanitize_allowed_types( $value ),
+			Settings::OPTION_NAME . '[max_file_size]' => $this->sanitize_max_file_size( $value ),
+			default                                   => $value,
+		};
+	}
+
+	/**
+	 * Keeps only known file types and requires at least one
+	 *
+	 * @param mixed $value Submitted file types.
+	 * @return string[]|null
+	 */
+	private function sanitize_allowed_types( $value ): ?array {
+		$types = array_values( array_intersect( (array) $value, array_keys( Settings::FILE_TYPES ) ) );
+
+		if ( ! $types ) {
+			WC_Admin_Settings::add_error( __( 'Choose at least one allowed file type.', 'google-drive-upload-for-woocommerce' ) );
+			return null;
+		}
+
+		return $types;
+	}
+
+	/**
+	 * Requires a file size of at least 1 MB
+	 *
+	 * @param mixed $value Submitted size in MB
+	 */
+	private function sanitize_max_file_size( $value ): ?int {
+		$size = absint( $value );
+
+		if ( $size < 1 ) {
+			WC_Admin_Settings::add_error( __( 'Maximum file size must be at least 1 MB.', 'google-drive-upload-for-woocommerce' ) );
+			return null;
+		}
+
+		return $size;
 	}
 }
