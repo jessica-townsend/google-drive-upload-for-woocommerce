@@ -5,11 +5,13 @@
 
 namespace GoogleDriveUploadForWooCommerce;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Names and defaults for plugin settings
  */
 final class Settings {
-	
+
 	/**
 	 * Row in wp_options that will hold every setting
 	 */
