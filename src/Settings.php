@@ -1,0 +1,43 @@
+<?php
+/**
+ * Settings
+ */
+
+namespace GoogleDriveUploadForWooCommerce;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Names and defaults for plugin settings
+ */
+final class Settings {
+
+	/**
+	 * Row in wp_options that will hold every setting
+	 */
+	public const OPTION_NAME = 'gduwc_settings';
+
+	/**
+	 * ID of file uploads tab in WooCommerce settings
+	 */
+	public const TAB_ID = 'gduwc';
+
+	/**
+	 * File type options by extension
+	 */
+	public const FILE_TYPES = array(
+		'mp4' => 'MP4',
+		'mov' => 'MOV',
+		'pdf' => 'PDF',
+		'jpg' => 'JPEG',
+		'png' => 'PNG',
+	);
+
+	/**
+	 * Default values until admin changes settings
+	 */
+	public const DEFAULTS = array(
+		'allowed_types' => array( self::FILE_TYPES ),
+		'max_file_size' => 1024,
+	);
+}
