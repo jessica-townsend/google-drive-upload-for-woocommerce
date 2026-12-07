@@ -35,7 +35,7 @@ final class Settings {
 	 * Default values until admin changes settings
 	 */
 	public const DEFAULTS = array(
-		'allowed_types' => array( FILE_TYPES ),
+		'allowed_types' => array( self::FILE_TYPES ),
 		'max_file_size' => 1024,
 	);
 }
