@@ -35,11 +35,15 @@ final class Settings {
 
 	/**
 	 * Default values until admin changes settings
+	 *
+	 * @return array
 	 */
-	public const DEFAULTS = array(
-		'allowed_types' => array( self::FILE_TYPES ),
-		'max_file_size' => 1024,
-		'client_id'     => '',
-		'client_secret' => '',
-	);
+	public static function defaults(): array {
+		return array(
+			'allowed_types' => array_keys( self::FILE_TYPES ),
+			'max_file_size' => 1024,
+			'client_id'     => '',
+			'client_secret' => '',
+		);
+	}
 }

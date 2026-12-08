@@ -98,14 +98,14 @@ final class SettingsPage extends WC_Settings_Page {
 				'type'     => 'multiselect',
 				'class'    => 'wc-enhanced-select',
 				'options'  => Settings::FILE_TYPES,
-				'default'  => Settings::DEFAULTS['allowed_types'],
+				'default'  => Settings::defaults()['allowed_types'],
 			),
 			array(
 				'id'                => Settings::OPTION_NAME . '[max_file_size]',
 				'title'             => __( 'Maximum file size (MB)', 'google-drive-upload-for-woocommerce' ),
 				'desc_tip'          => __( 'Uploads larger than this are rejected.', 'google-drive-upload-for-woocommerce' ),
 				'type'              => 'number',
-				'default'           => Settings::DEFAULTS['max_file_size'],
+				'default'           => Settings::defaults()['max_file_size'],
 				'custom_attributes' => array(
 					'min'  => 1,
 					'step' => 1,
