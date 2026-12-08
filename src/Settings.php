@@ -39,5 +39,7 @@ final class Settings {
 	public const DEFAULTS = array(
 		'allowed_types' => array( self::FILE_TYPES ),
 		'max_file_size' => 1024,
+		'client_id'     => '',
+		'client_secret' => '',
 	);
 }

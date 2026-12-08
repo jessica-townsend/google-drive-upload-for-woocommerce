@@ -6,6 +6,7 @@
 namespace GoogleDriveUploadForWooCommerce\Admin;
 
 use GoogleDriveUploadForWooCommerce\Settings;
+use GoogleDriveUploadForWooCommerce\Drive\OAuth;
 use WC_Admin_Settings;
 use WC_Settings_Page;
 
@@ -34,7 +35,53 @@ final class SettingsPage extends WC_Settings_Page {
 	}
 
 	/**
-	 * Returns the fields shown on the tab
+	 * Returns sections under the plugin's settings tab
+	 *
+	 * @return array
+	 */
+	protected function get_own_sections() {
+		return array(
+			''      => __( 'General', 'google-drive-upload-for-woocommerce' ),
+			'drive' => __( 'Google Drive', 'google-drive-upload-for-woocommerce' ),
+		);
+	}
+
+	/**
+	 * Returns the fields for the Google Drive settings section
+	 *
+	 * @return array[]
+	 */
+	protected function get_settings_for_drive_section() {
+		$desc = sprintf(
+			/* translators: %s: redirect URI. */
+			__( 'Add this redirect URI as an authorized redirect URI in Google Cloud. %s' ),
+			'<code>' . esc_html( OAuth::redirect_uri() . '</code>' )
+		);
+
+		return array(
+			array(
+				'type'  => 'title',
+				'title' => __( 'Google Drive', 'google-drive-upload-for-woocommerce' ),
+				'desc'  => __( $uri_desc, 'google-drive-upload-for-woocommerce' ),
+			),
+			array(
+				'id'    => Settings::OPTION_NAME . '[client_id]',
+				'title' => __( 'Client ID', 'google-drive-upload-for-woocommerce' ),
+				'type'  => 'text',
+			),
+			array(
+				'id'    => Settings::OPTION_NAME . '[client_secret]',
+				'title' => __( 'Client Secret', 'google-drive-upload-for-woocommerce' ),
+				'type'  => 'password',
+			),
+			array(
+				'type' => 'sectionend',
+			),
+		);
+	}
+
+	/**
+	 * Returns the fields for the default settings section
 	 *
 	 * @return array[]
 	 */
