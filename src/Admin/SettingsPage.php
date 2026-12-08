@@ -54,15 +54,15 @@ final class SettingsPage extends WC_Settings_Page {
 	protected function get_settings_for_drive_section() {
 		$desc = sprintf(
 			/* translators: %s: redirect URI. */
-			__( 'Add this redirect URI as an authorized redirect URI in Google Cloud. %s' ),
-			'<code>' . esc_html( OAuth::redirect_uri() . '</code>' )
+			__( 'Add this redirect URI as an authorized redirect URI in Google Cloud: %s', 'google-drive-upload-for-woocommerce' ),
+			'<code>' . esc_html( OAuth::redirect_uri() ) . '</code>'
 		);
 
 		return array(
 			array(
 				'type'  => 'title',
 				'title' => __( 'Google Drive', 'google-drive-upload-for-woocommerce' ),
-				'desc'  => __( $uri_desc, 'google-drive-upload-for-woocommerce' ),
+				'desc'  => $desc,
 			),
 			array(
 				'id'    => Settings::OPTION_NAME . '[client_id]',
