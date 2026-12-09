@@ -67,7 +67,7 @@ final class OAuth {
 	 */
 	public function start(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'You are not allowed to connect to Google Drive.', 'google-drive-upload-for-woocommerce' ) );
+			wp_die( esc_html__( 'You are not allowed to connect to Google Drive.', 'google-drive-upload-for-woocommerce' ), 403 );
 		}
 
 		check_admin_referer( self::CONNECT_ACTION );
