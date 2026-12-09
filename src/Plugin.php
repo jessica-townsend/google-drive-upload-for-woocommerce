@@ -5,6 +5,7 @@
 
 namespace GoogleDriveUploadForWooCommerce;
 
+use GoogleDriveUploadForWooCommerce\Drive\OAuth;
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
@@ -34,6 +35,8 @@ final class Plugin {
 		add_action( 'before_woocommerce_init', array( $this, 'declare_compatibility' ) );
 		add_filter( 'woocommerce_get_settings_pages', array( $this, 'register_settings_page' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( $this->file ), array( $this, 'add_action_links' ) );
+
+		( new OAuth )->register();
 	}
 
 	/**
