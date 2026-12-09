@@ -36,7 +36,7 @@ final class Plugin {
 		add_filter( 'woocommerce_get_settings_pages', array( $this, 'register_settings_page' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( $this->file ), array( $this, 'add_action_links' ) );
 
-		( new OAuth )->register();
+		( new OAuth() )->register();
 	}
 
 	/**
