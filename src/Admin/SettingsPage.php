@@ -32,6 +32,8 @@ final class SettingsPage extends WC_Settings_Page {
 			10,
 			2
 		);
+
+		add_action( 'woocommerce_admin_field_gduwc_drive_connection', array( $this, 'render_drive_connection' ) );
 	}
 
 	/**
@@ -75,9 +77,33 @@ final class SettingsPage extends WC_Settings_Page {
 				'type'  => 'password',
 			),
 			array(
+				'type' => 'gduwc_drive_connection',
+			),
+			array(
 				'type' => 'sectionend',
 			),
 		);
+	}
+
+	/**
+	 * Renders the Google Drive connection row
+	 */
+	public function render_drive_connection(): void {
+		$is_client_set = Settings::get( 'client_id' ) && Settings::get( 'client_secret' );
+		?>
+		<tr>
+			<th scope="row" class="titledesc"><?php esc_html_e( 'Connection', 'google-drive-upload-for-woocommerce' ); ?></th>
+			<td class="forminp">
+				<?php if ( $is_client_set ) : ?>
+					<a class="button button-primary" href="<?php echo esc_url( OAuth::connect_url() ); ?>">
+						<?php esc_html_e( 'Connect Google Drive', 'google-drive-upload-for-woocommerce' ); ?>
+					</a>
+				<?php else : ?>
+					<p class="description"><?php esc_html_e( 'Save a client ID and secret to connect.', 'google-drive-upload-for-woocommerce' ); ?></p>
+				<?php endif; ?>
+			</td>
+		</tr>
+		<?php
 	}
 
 	/**
