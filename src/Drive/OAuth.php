@@ -5,6 +5,8 @@
 
 namespace GoogleDriveUploadForWooCommerce\Drive;
 
+use GoogleDriveUploadForWooCommerce\Settings;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
