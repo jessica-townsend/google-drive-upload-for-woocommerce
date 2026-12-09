@@ -46,4 +46,20 @@ final class Settings {
 			'client_secret' => '',
 		);
 	}
+
+	/**
+	 * Returns a saved setting or its default value
+	 *
+	 * @param string $key Setting key
+	 * @return mixed
+	 */
+	public static function get( string $key ): mixed {
+		$saved = get_option( self::OPTION_NAME, array() );
+
+		if ( is_array( $saved ) && array_key_exists( $key, $saved ) ) {
+			return $saved[ $key ];
+		}
+
+		return self::defaults()[ $key ] ?? null;
+	}
 }
