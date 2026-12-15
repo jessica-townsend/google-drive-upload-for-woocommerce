@@ -62,4 +62,16 @@ final class Settings {
 
 		return self::defaults()[ $key ] ?? null;
 	}
+
+	/**
+	 * Returns the address of one of the plugin's settings pages
+	 *
+	 * @param string $section Section key (optional), leave empty for general section
+	 * @return string
+	 */
+	public static function settings_url( string $section = '' ): string {
+		$admin_url = admin_url( 'admin.php?page=wc-settings&tab=' . self::TAB_ID );
+		return '' === $section ? $admin_url : $admin_url . '&section=' . $section;
+	}
+
 }
