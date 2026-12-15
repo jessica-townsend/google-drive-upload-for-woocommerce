@@ -35,31 +35,16 @@ final class OAuth {
 	private const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 	/**
-	 * Returns the address Google redirects to after sign in
-	 *
-	 * @return string
+	 * Google's token endpoint
 	 */
-	public static function redirect_uri(): string {
-		return admin_url( 'admin-post.php?action=' . self::CALLBACK_ACTION );
-	}
-
-	/**
-	 * Returns the link for the connect button
-	 *
-	 * @return string
-	 */
-	public static function connect_url(): string {
-		return wp_nonce_url(
-			admin_url( 'admin-post.php?action=' . self::CONNECT_ACTION ),
-			self::CONNECT_ACTION
-		);
-	}
+	private const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
 	/**
 	 * Registers the sign in handlers
 	 */
 	public function register(): void {
 		add_action( 'admin_post_' . self::CONNECT_ACTION, array( $this, 'start' ) );
+		add_action( 'admin_post_' . self::CALLBACK_ACTION, array( $this, 'finish' ) );
 	}
 
 	/**
@@ -97,7 +82,99 @@ final class OAuth {
 		);
 
 		wp_redirect( self::AUTH_URL . '?' . $query );
-		exit;
+	}
+
+	/**
+	 * Handles Google's redirect after approval or denial of access
+	 */
+	public function finish(): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You are not allowed to connect Google Drive.', 'google-drive-upload-for-woocommerce' ), 403 );
+		}
+
+		$state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
+		$code  = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
+		$error = isset( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : '';
+
+		$saved_state = get_transient( $this->state_key() );
+		delete_transient( $this->state_key() );
+	}
+
+	/**
+	 * Requests tokens in exchange with a one-time code
+	 *
+	 * @param string $code Code from Google's redirect
+	 * @return array Decoded token response
+	 */
+	private function request_tokens( string $code ): array {
+		$response = wp_remote_post(
+			self::TOKEN_URL,
+			array(
+				'timeout' => 15,
+				'body'    => array(
+					'code'  => $code,
+					'client_id' => (string) Settings::get( 'client_id' ),
+
+				)
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			$this->fail( $response->get_error_message() );
+		}
+
+		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( 200 !== wp_remote_retrieve_response_code( $response ) || ! is_array( $body ) ) {
+			$reason = is_array( $body ) && isset( $body['error'] ) ? (string) $body['error'] : '';
+
+			/* translators: %s: error code from Google */
+			$this->fail( sprintf( __( 'Google rejected the sign-in. %s', 'google-drive-upload-for-woocommerce' ) ) );
+		}
+
+		if ( empty( $body['refresh_token'] ) || ! str_contains( (string) ( $body['scope'] ?? '' ), self::SCOPE ) ) {
+			$this->fail( __( 'Google Drive access was not granted. Connect again and allow access to Drive files.' ) );
+		}
+
+		return $body;
+	}
+
+	/**
+	 * Stops the request and shows an error
+	 *
+	 * @param string $message Plain text explaining what's wrong
+	 */
+	private function fail( string $message ): never {
+		wp_die(
+			esc_html( $message ),
+			esc_html__( 'Google Drive connection failed.', 'google-drive-upload-for-woocommerce' ),
+			array(
+				'response' => 400,
+				'link_url' => Settings::settings_url( 'drive' ),
+				'link_text' => esc_html__( 'Back to Google Drive settings', 'google-drive-upload-for-woocommerce' ),
+			)
+		);
+	}
+
+	/**
+	 * Returns the address Google redirects to after sign in
+	 *
+	 * @return string
+	 */
+	public static function redirect_uri(): string {
+		return admin_url( 'admin-post.php?action=' . self::CALLBACK_ACTION );
+	}
+
+	/**
+	 * Returns the link for the connect button
+	 *
+	 * @return string
+	 */
+	public static function connect_url(): string {
+		return wp_nonce_url(
+			admin_url( 'admin-post.php?action=' . self::CONNECT_ACTION ),
+			self::CONNECT_ACTION
+		);
 	}
 
 	/**
