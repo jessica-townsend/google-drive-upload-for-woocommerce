@@ -92,6 +92,7 @@ final class OAuth {
 			wp_die( esc_html__( 'You are not allowed to connect Google Drive.', 'google-drive-upload-for-woocommerce' ), 403 );
 		}
 
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Google redirect can't provide nonce, state checks protect instead.
 		$state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
 		$code  = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
 		$error = isset( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : '';
