@@ -126,10 +126,12 @@ final class OAuth {
 			array(
 				'timeout' => 15,
 				'body'    => array(
-					'code'  => $code,
-					'client_id' => (string) Settings::get( 'client_id' ),
-
-				)
+					'code'          => $code,
+					'client_id'     => (string) Settings::get( 'client_id' ),
+					'client_secret' => (string) Settings::get( 'client_secret' ),
+					'redirect_uri'  => self::redirect_uri(),
+					'grant_type'    => 'authorization_code',
+				),
 			)
 		);
 
@@ -147,7 +149,7 @@ final class OAuth {
 		}
 
 		if ( empty( $body['refresh_token'] ) || ! str_contains( (string) ( $body['scope'] ?? '' ), self::SCOPE ) ) {
-			$this->fail( __( 'Google Drive access was not granted. Connect again and allow access to Drive files.' ) );
+			$this->fail( __( 'Google Drive access was not granted. Connect again and allow access to Drive files.', 'google-drive-upload-for-woocommerce' ) );
 		}
 
 		return $body;
