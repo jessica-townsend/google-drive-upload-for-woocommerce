@@ -100,6 +100,18 @@ final class OAuth {
 
 		$saved_state = get_transient( $this->state_key() );
 		delete_transient( $this->state_key() );
+
+		if ( ! is_string( $saved_state ) || '' === $state || ! hash_equals( $saved_state, $state ) ) {
+			$this->fail( __( 'This sign-in link is expired or was started externally. Try connecting again.', 'google-drive-upload-for-woocommerce' ) );
+		}
+
+		if ( '' !== $error || '' === $code ) {
+			$this->fail( __( 'Google did not grant access. Try connecting again.', 'google-drive-upload-for-woocommerce' ) );
+		}
+
+		Tokens::save( $this->request_tokens( $code ) );
+		wp_safe_redirect( Settings::settings_url( 'drive' ) );
+		exit;
 	}
 
 	/**
@@ -131,7 +143,7 @@ final class OAuth {
 			$reason = is_array( $body ) && isset( $body['error'] ) ? (string) $body['error'] : '';
 
 			/* translators: %s: error code from Google */
-			$this->fail( sprintf( __( 'Google rejected the sign-in. %s', 'google-drive-upload-for-woocommerce' ) ) );
+			$this->fail( sprintf( __( 'Google rejected the sign-in. %s', 'google-drive-upload-for-woocommerce' ), $reason ) );
 		}
 
 		if ( empty( $body['refresh_token'] ) || ! str_contains( (string) ( $body['scope'] ?? '' ), self::SCOPE ) ) {
