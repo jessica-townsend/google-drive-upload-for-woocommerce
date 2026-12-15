@@ -82,6 +82,8 @@ final class OAuth {
 		);
 
 		wp_redirect( self::AUTH_URL . '?' . $query );
+
+		exit;
 	}
 
 	/**
