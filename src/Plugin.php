@@ -65,10 +65,9 @@ final class Plugin {
 	 * @return array
 	 */
 	public function add_action_links( $links ): array {
-		$settings_url = admin_url( 'admin.php?page=wc-settings&tab=' . Settings::TAB_ID );
 		$settings_link = sprintf(
 			'<a href="%s">%s</a>',
-			esc_url( $settings_url ),
+			esc_url( Settings::settings_url() ),
 			esc_html__( 'Settings', 'google-drive-upload-for-woocommerce' )
 		);
 
