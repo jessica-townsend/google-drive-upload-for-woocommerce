@@ -7,6 +7,7 @@ namespace GoogleDriveUploadForWooCommerce\Admin;
 
 use GoogleDriveUploadForWooCommerce\Settings;
 use GoogleDriveUploadForWooCommerce\Drive\OAuth;
+use GoogleDriveUploadForWooCommerce\Drive\Tokens;
 use WC_Admin_Settings;
 use WC_Settings_Page;
 
@@ -90,11 +91,17 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	public function render_drive_connection(): void {
 		$is_client_set = Settings::get( 'client_id' ) && Settings::get( 'client_secret' );
+		$is_connected  = Tokens::is_connected();
 		?>
 		<tr>
 			<th scope="row" class="titledesc"><?php esc_html_e( 'Connection', 'google-drive-upload-for-woocommerce' ); ?></th>
 			<td class="forminp">
-				<?php if ( $is_client_set ) : ?>
+				<?php if ( $is_connected ) : ?>
+					<p class="description"><?php esc_html_e( 'Connected to Google Drive', 'google-drive-upload-for-woocommerce' ); ?></p>
+					<a class="button" href="<?php echo esc_url( OAuth::disconnect_url() ); ?>">
+						<?php esc_html_e( 'Disconnect Google Drive', 'google-drive-upload-for-woocommerce' ); ?>
+					</a>
+				<?php elseif ( $is_client_set ) : ?>
 					<a class="button button-primary" href="<?php echo esc_url( OAuth::connect_url() ); ?>">
 						<?php esc_html_e( 'Connect Google Drive', 'google-drive-upload-for-woocommerce' ); ?>
 					</a>

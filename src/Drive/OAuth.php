@@ -25,6 +25,11 @@ final class OAuth {
 	public const CONNECT_ACTION = 'gduwc_drive_connect';
 
 	/**
+	 * The action that disconnects the Google account
+	 */
+	public const DISCONNECT_ACTION = 'gduwc_drive_disconnect';
+
+	/**
 	 * Google's sign in page
 	 */
 	private const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -45,6 +50,7 @@ final class OAuth {
 	public function register(): void {
 		add_action( 'admin_post_' . self::CONNECT_ACTION, array( $this, 'start' ) );
 		add_action( 'admin_post_' . self::CALLBACK_ACTION, array( $this, 'finish' ) );
+		add_action( 'admin_post_' . self::DISCONNECT_ACTION, array( $this, 'disconnect' ) );
 	}
 
 	/**
@@ -113,6 +119,23 @@ final class OAuth {
 
 		Tokens::save( $this->request_tokens( $code ) );
 		wp_safe_redirect( Settings::settings_url( 'drive' ) );
+		exit;
+	}
+
+	/**
+	 * Disconnects Google account
+	 */
+	public function disconnect(): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You are not allowed to disconnect from Google Drive.', 'google-drive-upload-for-woocommerce' ), 403 );
+		}
+
+		check_admin_referer( self::DISCONNECT_ACTION );
+
+		Tokens::delete();
+
+		wp_safe_redirect( Settings::settings_url( 'drive' ) );
+
 		exit;
 	}
 
@@ -192,6 +215,18 @@ final class OAuth {
 		return wp_nonce_url(
 			admin_url( 'admin-post.php?action=' . self::CONNECT_ACTION ),
 			self::CONNECT_ACTION
+		);
+	}
+
+	/**
+	 * Returns the link for the disconnect button
+	 *
+	 * @return string
+	 */
+	public static function disconnect_url(): string {
+		return wp_nonce_url(
+			admin_url( 'admin-post.php?action=' . self::DISCONNECT_ACTION ),
+			self::DISCONNECT_ACTION
 		);
 	}
 

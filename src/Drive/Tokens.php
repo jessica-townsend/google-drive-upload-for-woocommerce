@@ -33,4 +33,21 @@ final class Tokens {
 			false
 		);
 	}
+
+	/**
+	 * Checks if the saved option has token set
+	 *
+	 * @return bool
+	 */
+	public static function is_connected(): bool {
+		$tokens = get_option( self::OPTION_NAME, array() );
+		return ! empty( $tokens['refresh_token'] );
+	}
+
+	/**
+	 * Removes connection
+	 */
+	public static function delete(): void {
+		delete_option( self::OPTION_NAME );
+	}
 }
